@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f9fafe" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101118" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="הבית">
+<link rel="manifest" href="manifest.json">
+<title>הבית</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* צבעים מהבית עצמו: קיר לבן, אריחי המטבח, עץ הכוננית, היחידה האדומה של הבנות */
+:root{
+  /* צבעוני ושמח: כל חדר גוון משלו, כולם באותה בהירות ועוצמה (מסגרת: בהירות 0.64, עוצמה 0.15). פעולה: אינדיגו 275 */
+  --rh:275;--card:#ffffff;--on-tile:#ffffff;
+  --wall:#f9fafe;--wall:oklch(0.985 0.006 275);--ink:#20243c;--ink:oklch(0.27 0.045 275);--ash:#585d6f;--ash:oklch(0.48 0.03 275);--line:#d8dae3;--line:oklch(0.89 0.012 275);--tile:#4e56d3;--tile:oklch(0.52 0.19 275);--tile-hover:#4246c2;--tile-hover:oklch(0.47 0.19 275);--tile-ink:#3e44b1;--tile-ink:oklch(0.45 0.17 275);--tomato:#b71824;--tomato:oklch(0.5 0.19 25);--alert:#db2b33;--alert:oklch(0.58 0.21 25);
+  --ease-out:cubic-bezier(.23,1,.32,1);--ease-drawer:cubic-bezier(.32,.72,0,1);
+  --f13:13px;--f16:16px;--f20:19px;--f23:23px;--f30:28px;
+  --body:"Rubik",system-ui,"Segoe UI","Arial Hebrew","Noto Sans Hebrew",Arial,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --wall:#101118;--wall:oklch(0.18 0.015 275);--card:#181a24;--card:oklch(0.22 0.02 275);--ink:#ebeef9;--ink:oklch(0.95 0.015 275);--ash:#b5b9ce;--ash:oklch(0.79 0.03 275);--line:#373a45;--line:oklch(0.35 0.02 275);--tile:#8c9cfb;--tile:oklch(0.72 0.14 275);--tile-hover:#9aaaff;--tile-hover:oklch(0.76 0.13 275);--on-tile:#0d0f18;--on-tile:oklch(0.17 0.02 275);--tile-ink:#aab9ff;--tile-ink:oklch(0.8 0.12 275);--tomato:#ffa098;--tomato:oklch(0.8 0.12 25);--alert:#f66d67;--alert:oklch(0.7 0.17 25);color-scheme:dark}}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--wall);color:var(--ink);font:400 var(--f16)/1.55 var(--body);font-variant-numeric:tabular-nums;overflow-x:clip;
+  padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+h1,h2,h3{margin:0;font-weight:600;line-height:1.2}
+h1{font-size:var(--f23);font-weight:700}h2{font-size:var(--f20);font-weight:600}h3{font-size:var(--f16)}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--tile-ink);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.mute{color:var(--ash);font-size:var(--f13)}
+.warn{color:var(--tomato);font-weight:600}
+
+/* כפתורים */
+.btn{min-height:44px;padding:8px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform 140ms var(--ease-out),background-color 160ms ease;touch-action:manipulation}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:var(--tile);border-color:var(--tile);color:var(--on-tile)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--tile-ink)}
+.btn.sm{min-height:36px;padding:4px 12px;font-size:var(--f13)}
+.btn.danger{color:var(--tomato)}
+@media (hover:hover) and (pointer:fine){.btn:hover{background:color-mix(in srgb,var(--card) 92%,var(--ink))}.btn.pri:hover{background:var(--tile-hover)}}
+input,select,textarea{width:100%;min-height:44px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:16px}
+textarea{min-height:88px;resize:vertical}
+label.f{display:grid;gap:4px;font-size:var(--f13);color:var(--ash)}
+label.f>input,label.f>select,label.f>textarea{color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+/* מבנה */
+.top{position:sticky;top:0;z-index:4;background:var(--wall);padding:calc(10px + env(safe-area-inset-top)) max(16px,4vw) 10px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line)}
+.top h1{font-size:var(--f20);font-weight:700}
+.sync{margin-inline-start:auto;display:inline-flex;align-items:center;gap:6px;font-size:var(--f13);color:var(--ash);background:none;border:0;min-height:44px;cursor:pointer}
+.sync i{width:8px;height:8px;border-radius:50%;background:var(--ash)}
+.sync[data-s=ok] i{background:var(--tile)}.sync[data-s=err] i,.sync[data-s=off] i{background:var(--alert)}
+main{padding:16px max(16px,4vw) 32px;max-width:980px;margin:0 auto}
+nav.tabs{position:fixed;inset:auto 0 0 0;z-index:5;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs a{display:grid;place-items:center;gap:2px;min-height:60px;text-decoration:none;color:var(--ash);font-size:var(--f13);font-weight:600}
+nav.tabs a svg{width:22px;height:22px}
+nav.tabs a[aria-current=page]{color:var(--tile-ink)}
+@media (min-width:900px){
+  body{padding-bottom:0;padding-inline-start:96px}
+  nav.tabs{inset:0 0 0 auto;width:96px;grid-template-columns:1fr;grid-auto-rows:84px;align-content:start;border-top:0;border-inline-start:1px solid var(--line);padding-top:72px}
+  .top{padding-inline-start:max(16px,4vw)}
+}
+
+/* חיפוש */
+.search{position:relative}
+.search input{min-height:56px;font-size:var(--f20);padding-inline-start:48px;border-radius:16px}
+.search svg{position:absolute;inset-inline-start:16px;top:18px;width:20px;height:20px;color:var(--ash)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:16px 0 8px;border-block:1px solid var(--line)}
+.stat{display:grid;gap:0;padding:12px 4px;text-decoration:none;color:inherit;background:none;border:0;text-align:start;cursor:pointer}
+.stat+.stat{border-inline-start:1px solid var(--line);padding-inline-start:12px}
+.stat b{font-weight:600;font-size:var(--f30);line-height:1.1}
+.stat.hot b{color:var(--tomato)}
+.list{list-style:none;margin:0;padding:0}
+.list>li{border-bottom:1px solid var(--line)}
+.hit{display:flex;gap:12px;align-items:center;width:100%;padding:12px 0;background:none;border:0;text-align:start;cursor:pointer;min-height:56px}
+.hit .t{flex:1;display:grid}
+.hit .t span{color:var(--ash);font-size:var(--f13)}
+.code{font-weight:600;font-size:var(--f16);background:oklch(.93 .045 var(--rh));color:oklch(.38 .10 var(--rh));border-radius:6px;padding:0 8px;white-space:nowrap;line-height:1.6}
+.qty{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ash);font-size:var(--f13)}
+.empty{padding:28px 0;display:grid;gap:12px;justify-items:start}
+.sec{margin-top:28px;display:grid;gap:8px}
+
+/* הבית: חדרים, יחידות, חזית */
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:600;cursor:pointer;transition:transform 140ms var(--ease-out)}
+.chip:active{transform:scale(.97)}
+.chip[aria-pressed=true]{background:oklch(.64 .15 var(--rh));border-color:transparent;color:oklch(.25 .06 var(--rh))}
+.chip::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:oklch(.64 .15 var(--rh));margin-inline-end:6px;vertical-align:0}
+.chip[aria-pressed=true]::before{background:oklch(.25 .06 var(--rh))}
+@media (prefers-color-scheme:dark){.code{background:oklch(.32 .06 var(--rh));color:oklch(.90 .07 var(--rh))}.frame{background:oklch(.58 .12 var(--rh))}.cell .n{color:oklch(.82 .10 var(--rh))}.cell.pas{background:repeating-linear-gradient(135deg,var(--card) 0 10px,oklch(.32 .06 var(--rh)) 10px 11px)}.chip[aria-pressed=true],.chip::before{background:oklch(.58 .12 var(--rh))}.chip[aria-pressed=true]{color:oklch(.17 .04 var(--rh))}.ubtn[aria-pressed=true]{border-color:oklch(.58 .12 var(--rh));box-shadow:inset 0 0 0 1px oklch(.58 .12 var(--rh))}}
+.seg{display:inline-grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.seg button{min-height:40px;padding:0 16px;border:0;background:none;font-weight:600;cursor:pointer;color:var(--ash)}
+.seg button[aria-pressed=true]{background:var(--tile-ink);color:var(--card)}
+.units{display:flex;gap:8px;overflow-x:auto;margin:12px 0 16px;scrollbar-width:none}
+.units::-webkit-scrollbar{display:none}
+.ubtn{flex:none;display:grid;justify-items:start;gap:2px;min-height:56px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;text-align:start;max-width:200px;transition:transform 140ms var(--ease-out)}
+.ubtn:active{transform:scale(.97)}
+.ubtn span:last-child{font-size:var(--f13);color:var(--ash);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:176px}
+.ubtn[aria-pressed=true]{border-color:oklch(.64 .15 var(--rh));box-shadow:inset 0 0 0 1px oklch(.64 .15 var(--rh))}
+.front{max-width:560px}
+.front-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.front-head .code{font-size:var(--f20)}
+.frame{background:oklch(.64 .15 var(--rh));padding:8px;border-radius:10px;display:grid;gap:6px;}
+.cell{position:relative;display:grid;grid-template-columns:44px 1fr auto;grid-template-areas:"n name meta" "n peek peek";column-gap:10px;align-items:center;
+  width:100%;min-height:64px;padding:10px 12px;border-radius:6px;border:0;background:var(--card);text-align:start;cursor:pointer;transition:transform 140ms var(--ease-out)}
+.cell:active{transform:scale(.985)}
+.cell.pas{background:repeating-linear-gradient(135deg,var(--card) 0 10px,oklch(.93 .045 var(--rh)) 10px 11px)}
+.cell .n{grid-area:n;font-weight:600;font-size:var(--f30);line-height:1;color:oklch(.45 .13 var(--rh))}
+.cell .nm{grid-area:name;font-weight:600}
+.cell .mt{grid-area:meta;font-size:var(--f13);color:var(--ash);white-space:nowrap}
+.cell .pk{grid-area:peek;font-size:var(--f13);color:var(--ash);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cell .full{color:var(--tomato);font-weight:600}
+.cell.flash::after{content:"";position:absolute;inset:-3px;border:3px solid var(--alert);border-radius:8px;pointer-events:none;animation:flash 1100ms ease-out forwards}
+@keyframes flash{0%,45%{opacity:1}100%{opacity:0}}
+.legend{margin-top:8px}
+
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:start;padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:var(--f13);color:var(--ash);font-weight:600;white-space:nowrap}
+th button{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;min-height:32px}
+tbody tr{cursor:pointer}
+td.num{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0;text-align:start}.stack td.num{text-align:start}.stack td[data-l]::before{content:attr(data-l) " ";color:var(--ash);font-size:var(--f13)}}
+
+/* מלאי */
+.intake{display:grid;gap:12px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.prod{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding:12px 0}
+.prod .acts{grid-row:span 2;display:flex;gap:6px}
+.prod .name{font-weight:600;background:none;border:0;padding:0;text-align:start;cursor:pointer;min-height:32px}
+.prod .info{display:flex;gap:12px;flex-wrap:wrap;font-size:var(--f13);color:var(--ash)}
+.tag{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:0 8px;color:var(--ash)}
+.rv{display:grid;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.rv .src{font-size:var(--f13);color:var(--ash)}
+.rv .new{color:var(--tomato);font-weight:600}
+.rv .g{display:grid;grid-template-columns:2fr 70px;gap:8px}
+.rv .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pa{list-style:none;margin:0;padding:0}
+.pa li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line);animation:rise 280ms var(--ease-out) both;animation-delay:calc(var(--i,0) * 55ms)}
+.pa li.done{opacity:.45;transition:opacity 200ms ease}
+.pa input{width:24px;height:24px;min-height:0;margin-top:2px;accent-color:var(--tile)}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+
+/* קניות */
+.cat{margin-top:20px}
+.cat h3{font-size:var(--f13);color:var(--ash);margin-bottom:4px}
+.buy{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.buy input{width:24px;height:24px;min-height:0;margin-top:2px;accent-color:var(--tile)}
+.buy.got .t{text-decoration:line-through;color:var(--ash)}
+.buy .t{flex:1;display:grid}
+.buy .why{font-size:var(--f13);color:var(--ash)}
+
+/* מגירה */
+.ov{position:fixed;inset:0;z-index:20;background:rgb(10 16 18 / .45);opacity:0;pointer-events:none;transition:opacity 200ms ease}
+.ov.open{opacity:1;pointer-events:auto;transition-duration:320ms}
+.sheet{position:fixed;z-index:21;inset:auto 0 0 0;margin-inline:auto;width:min(640px,100%);max-height:88vh;display:flex;flex-direction:column;background:var(--wall);
+  border-radius:20px 20px 0 0;transform:translateY(100%);transition:transform 200ms var(--ease-drawer);padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -1px 0 var(--line)}
+.sheet.open{transform:translateY(0);transition-duration:320ms}
+.sheet .grab{padding:10px 16px 8px;cursor:grab;touch-action:none;display:grid;gap:10px}
+.sheet .grab::before{content:"";justify-self:center;width:40px;height:5px;border-radius:99px;background:var(--line)}
+.sheet .grab h2{display:flex;gap:10px;align-items:center}
+.sheet .body{overflow:auto;padding:4px 16px 20px;display:grid;gap:14px;overscroll-behavior:contain}
+.sheet .foot{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--line);background:var(--wall)}
+.sheet .foot .btn.pri{flex:1}
+
+/* הודעה */
+.toast{position:fixed;z-index:30;inset-inline:16px;bottom:calc(76px + env(safe-area-inset-bottom));margin-inline:auto;max-width:480px;display:flex;align-items:center;gap:12px;
+  padding:10px 10px 10px 16px;border-radius:14px;background:var(--tile-ink);color:var(--card);transform:translateY(16px);opacity:0;pointer-events:none;transition:transform 400ms ease,opacity 400ms ease}
+.toast.on{transform:none;opacity:1;pointer-events:auto}
+.toast p{flex:1;font-size:15px}
+.toast .btn{background:transparent;border-color:transparent;color:var(--wall);text-decoration:underline}
+@media (min-width:900px){.toast{bottom:24px}}
+
+@media (prefers-reduced-motion:reduce){
+  .sheet,.sheet.open{transition:opacity 160ms ease;transform:none;opacity:0;visibility:hidden}
+  .sheet.open{opacity:1;visibility:visible}
+  .toast{transform:none}
+  .pa li{animation:fade 200ms ease both}
+  .btn:active,.chip:active,.ubtn:active,.cell:active{transform:none}
+  @keyframes fade{from{opacity:0}}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>הבית</h1>
+  <button class="sync" id="sync" data-s="local" type="button"><i aria-hidden="true"></i><span>בלי חיבור לשרת</span></button>
+</header>
+
+<main id="view" tabindex="-1"></main>
+
+<nav class="tabs" aria-label="ניווט ראשי">
+  <a href="#where"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>איפה</a>
+  <a href="#home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M12 3v6"/></svg>הבית</a>
+  <a href="#stock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>מלאי</a>
+  <a href="#shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><path d="m3 6 1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2"/></svg>קניות</a>
+</nav>
+
+<div class="ov" id="ov"></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden></section>
+<div class="toast" id="toast" role="status" aria-live="polite"><p id="toast-msg"></p><button class="btn sm" id="toast-act" type="button" hidden></button></div>
+<input type="file" id="file" accept="image/*" capture="environment" hidden>
+
+<script>
+{
+/* ========== בסיס ========== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAY = 864e5;
+const today = () => new Date().toISOString().slice(0, 10);
+const addDays = n => new Date(Date.now() + n * DAY).toISOString().slice(0, 10);
+const daysTo = d => Math.round((new Date(String(d).slice(0, 10)) - new Date(today())) / DAY);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const SEED = [["kitchen","מטבח","r","","",1,""],["mt1","ארון הכיור","u","kitchen","מט־1",2,""],["mt1-d1","דלת 1","c","mt1","",3,""],["mt1-d2","דלת 2","c","mt1","",4,""],["mt1-d3","דלת 3","c","mt1","",5,""],["mt1-m1","מגירה עליונה","c","mt1","",6,""],["mt1-m2","מגירה אמצעית","c","mt1","",7,""],["mt1-m3","מגירה תחתונה","c","mt1","",8,""],["mt1-open","תא פתוח תחתון","c","mt1","",9,"פסיבי"],["mt1-knives","פס סכינים","c","mt1","",10,""],["mt2","מזווה גבוה","u","kitchen","מט־2",11,""],["mt2-top","מעל הארון","c","mt2","",12,"פסיבי"],["mt2-s1","מדף 1","c","mt2","",13,""],["mt2-s2","מדף 2","c","mt2","",14,""],["mt2-s3","מדף 3","c","mt2","",15,""],["mt2-s4","מדף 4","c","mt2","",16,""],["mt2-d","דלתות תחתונות","c","mt2","",17,"פסיבי"],["mt3","ארון עליון ליד המזווה","u","kitchen","מט־3",18,""],["mt3-top","מעל הארון","c","mt3","",19,"פסיבי"],["mt3-s1","מדף 1","c","mt3","",20,""],["mt3-s2","מדף 2","c","mt3","",21,""],["mt4","ארונות תחתונים בפינה","u","kitchen","מט־4",22,""],["mt5","משטח העבודה","u","kitchen","מט־5",23,""],["mt6","ארון העץ עם דלתות הקש","u","kitchen","מט־6",24,""],["mt6-up","דלתות עליונות","c","mt6","",25,"פסיבי"],["mt6-s1","מדף פתוח עליון","c","mt6","",26,""],["mt6-s2","מדף פתוח תחתון","c","mt6","",27,""],["mt6-d","דלתות תחתונות","c","mt6","",28,"פסיבי"],["mt7","מקרר","u","kitchen","מט־7",29,""],["mt8","מקפיא","u","kitchen","מט־8",30,""],["living","סלון","r","","",31,""],["sl1","יחידת מדפים פתוחה","u","living","סל־1",32,""],["sl1-s1","מדף 1","c","sl1","",33,""],["sl1-s2","מדף 2","c","sl1","",34,""],["sl1-s3","מדף 3","c","sl1","",35,""],["sl1-s4","מדף 4","c","sl1","",36,""],["sl1-s5","מדף 5","c","sl1","",37,""],["sl1-s6","מדף 6","c","sl1","",38,"פסיבי"],["sl2","יחידה גבוהה עם דלת זכוכית","u","living","סל־2",39,""],["sl2-g1","מאחורי הזכוכית, מדף 1","c","sl2","",40,""],["sl2-g2","מאחורי הזכוכית, מדף 2","c","sl2","",41,""],["sl2-s1","מאחורי הדלתות, מדף 1","c","sl2","",42,""],["sl2-s2","מאחורי הדלתות, מדף 2","c","sl2","",43,""],["sl2-s3","מאחורי הדלתות, מדף 3","c","sl2","",44,""],["sl2-s4","מאחורי הדלתות, מדף 4","c","sl2","",45,"פסיבי"],["sl3","מעל היחידות","u","living","סל־3",46,""],["sl4","ארון לבן ליד הקיר המחוספס","u","living","סל־4",47,""],["sl4-top","מעל הארון","c","sl4","",48,"פסיבי"],["sl4-s1","מדף 1","c","sl4","",49,""],["sl4-s2","מדף 2","c","sl4","",50,""],["sl4-s3","מדף 3","c","sl4","",51,""],["sl4-s4","מדף 4","c","sl4","",52,""],["sl4-s5","מדף 5","c","sl4","",53,"פסיבי"],["parents","חדר ההורים","r","","",54,""],["ho1","ארון לבן עם שלוש דלתות","u","parents","הו־1",55,""],["ho2","מתלה מעילים","u","parents","הו־2",56,""],["ho3","מתקן נעליים","u","parents","הו־3",57,""],["ho3-s1","קומה עליונה","c","ho3","",58,""],["ho3-s2","קומה תחתונה","c","ho3","",59,"פסיבי"],["bed","חדר השינה","r","","",60,""],["kia","ארון הקיר: אגף המדפים","u","bed","קי־א",61,""],["kia-t1","מדף עליון 1","c","kia","",62,"פסיבי"],["kia-t2","מדף עליון 2","c","kia","",63,"פסיבי"],["kia-r1","עמודה ימנית, מדף 1","c","kia","",64,""],["kia-r2","עמודה ימנית, מדף 2","c","kia","",65,""],["kia-r3","עמודה ימנית, מדף 3","c","kia","",66,""],["kia-l1","עמודה שמאלית, מדף 1","c","kia","",67,""],["kia-l2","עמודה שמאלית, מדף 2","c","kia","",68,""],["kia-l3","עמודה שמאלית, מדף 3","c","kia","",69,""],["kia-l4","עמודה שמאלית, מדף 4","c","kia","",70,""],["kia-b","תא תחתון עם סורג","c","kia","",71,"פסיבי"],["kib","ארון הקיר: אגף תלייה","u","bed","קי־ב",72,""],["kib-sh","מדף עליון","c","kib","",73,"פסיבי"],["kib-rod","מוט תלייה","c","kib","",74,""],["kic","ארון הקיר: אגף משולב","u","bed","קי־ג",75,""],["kic-ls","שמאל, מדף עליון","c","kic","",76,""],["kic-lr","שמאל, מוט תלייה","c","kic","",77,""],["kic-rt","ימין, מדף עליון","c","kic","",78,"פסיבי"],["kic-p1","מגש נשלף 1","c","kic","",79,""],["kic-p2","מגש נשלף 2","c","kic","",80,""],["kic-p3","מגש נשלף 3","c","kic","",81,""],["kic-p4","מגש נשלף 4","c","kic","",82,""],["kic-m1","מגירה 1","c","kic","",83,""],["kic-m2","מגירה 2","c","kic","",84,""],["kic-m3","מגירה 3","c","kic","",85,"פסיבי"],["kid","ארון הקיר: שורת הדלתות העליונה","u","bed","קי־ד",86,""],["craft","חדר היצירה","r","","",87,""],["yz1","כוננית עץ","u","craft","יצ־1",88,""],["yz1-top","מעל הכוננית","c","yz1","",89,"פסיבי"],["yz1-s1","מדף 1","c","yz1","",90,""],["yz1-s2","מדף 2","c","yz1","",91,""],["yz1-s3","מדף 3","c","yz1","",92,""],["yz1-s4","מדף 4","c","yz1","",93,""],["yz1-s5","מדף 5","c","yz1","",94,""],["yz1-s6","מדף 6","c","yz1","",95,"פסיבי"],["yz2","עמדת המדפסת","u","craft","יצ־2",96,""],["yz2-s1","מדף עליון","c","yz2","",97,""],["yz2-s2","מדף תחתון","c","yz2","",98,"פסיבי"],["yz3","לוח חורים על הקיר","u","craft","יצ־3",99,""],["yz4","יחידת הילדים האדומה","u","craft","יצ־4",100,""],["yz4-slide","תא עם דלתות הזזה","c","yz4","",101,""],["yz4-drawer","מגירה גדולה","c","yz4","",102,"פסיבי"],["yz5","שולחן ורצפה","u","craft","יצ־5",103,""],["yz5-table","משטח השולחן","c","yz5","",104,""],["yz5-floor","קופסאות על הרצפה","c","yz5","",105,"פסיבי"],["bath","אמבטיה","r","","",106,""],["am1","מדף מתחת לחלון","u","bath","אמ־1",107,""],["am2","ארון בנוי מתחת למדף","u","bath","אמ־2",108,""],["am2-up","דלת קטנה עליונה","c","am2","",109,""],["am2-low","דלתות תחתונות","c","am2","",110,"פסיבי"],["am3","מעל מכונת הכביסה","u","bath","אמ־3",111,""],["am4","ארונית הכיור","u","bath","אמ־4",112,""],["am4-mir","מדף מעל המראה","c","am4","",113,""],["am4-d","מאחורי הדלתות","c","am4","",114,"פסיבי"],["am5","ארון קיר בז׳","u","bath","אמ־5",115,""],["am5-s1","מדף 1","c","am5","",116,"פסיבי"],["am5-s2","מדף 2","c","am5","",117,""],["am5-s3","מדף 3","c","am5","",118,""],["am5-s4","מדף 4","c","am5","",119,""],["am5-s5","מדף 5","c","am5","",120,""],["am5-low","דלתות תחתונות","c","am5","",121,"פסיבי"],["entry","מבואת הכניסה","r","","",122,""],["kn1","יחידה פתוחה גבוהה","u","entry","כנ־1",123,""],["kn1-top","מעל היחידה","c","kn1","",124,"פסיבי"],["kn1-rod","מוט תלייה","c","kn1","",125,""],["kn1-shelf","מדף ספרים","c","kn1","",126,""],["kn1-door","דלת תחתונה","c","kn1","",127,"פסיבי"],["kn2","ארוניות נמוכות","u","entry","כנ־2",128,""],["kn2-top","משטח עליון","c","kn2","",129,""],["kn2-doors","מאחורי הדלתות","c","kn2","",130,"פסיבי"]];
+const CATS = {
+  'מוצרי חלב': {life: 10, warn: 2, loc: 'mt7'}, 'בשר ודגים': {life: 3, warn: 1, loc: 'mt7'}, 'קפואים': {life: 120, warn: 14, loc: 'mt8'},
+  'פירות וירקות': {life: 7, warn: 2, loc: 'mt6-s2'}, 'לחם ומאפים': {life: 4, warn: 1, loc: 'mt5'},
+  'יבשים ודגנים': {life: 365, warn: 30, loc: 'mt2-s3'}, 'שימורים ורטבים': {life: 540, warn: 30, loc: 'mt2-s3'}, 'חטיפים': {life: 180, warn: 14, loc: 'mt2-s2'},
+  'תה, קפה ותבלינים': {life: 365, warn: 30, loc: 'mt2-s4'}, 'ניקיון': {life: 0, loc: 'mt1-open'}, 'נייר ושקיות': {life: 0, loc: 'mt1-open'},
+  'כביסה': {life: 0, loc: 'am3'}, 'טיפוח והיגיינה': {life: 0, loc: 'am5-s3'}, 'תרופות': {life: 365, warn: 30, loc: 'am5-s2'}, 'אחר': {life: 0, loc: ''}
+};
+const CATN = Object.keys(CATS);
+const TABLES = ['locs', 'items', 'products', 'batches', 'events'];
+
+/* ========== אחסון מקומי ========== */
+let DB = {}, meta = {};
+function load() {
+  try { DB = JSON.parse(localStorage.getItem('home.db')) || {}; } catch (e) { DB = {}; }
+  try { meta = JSON.parse(localStorage.getItem('home.meta')) || {}; } catch (e) { meta = {}; }
+  for (const t of TABLES) DB[t] = DB[t] || {};
+  meta = {since: 0, queue: [], url: '', key: '', who: '', every: 7, room: '', unit: '', mode: 'map', got: {}, ...meta};
+  if (!Object.keys(DB.locs).length) for (const s of SEED) DB.locs[s[0]] = {id: s[0], n: s[1], t: s[2], p: s[3], c: s[4], o: s[5], z: s[6], ts: 0};
+}
+let saveT = 0;
+function save() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem('home.db', JSON.stringify(DB)); localStorage.setItem('home.meta', JSON.stringify(meta)); } catch (e) {} }, 150); }
+const live = t => Object.values(DB[t]).filter(r => !r.del);
+function put(t, row, quiet) {
+  const r = {...row, ts: Date.now()};
+  DB[t][r.id] = r;
+  meta.queue = meta.queue.filter(x => !(x.s === t && x.r.id === r.id));
+  meta.queue.push({s: t, r});
+  save(); schedulePush();
+  if (!quiet) render();
+  return r;
+}
+
+/* ========== סנכרון ========== */
+let syncing = false, pushT = 0;
+function setSync(s, text) { const b = $('#sync'); b.dataset.s = s; b.querySelector('span').textContent = text; }
+function syncLabel() {
+  if (!meta.url) return setSync('local', 'בלי חיבור לשרת');
+  if (!navigator.onLine) return setSync('off', meta.queue.length ? `ממתין לרשת (${meta.queue.length})` : 'אין רשת');
+  setSync('ok', meta.queue.length ? `${meta.queue.length} לשליחה` : 'מעודכן');
+}
+async function api(body) {
+  const res = await fetch(meta.url, {method: 'POST', body: JSON.stringify({...body, k: meta.key})});
+  const j = await res.json();
+  if (j.error) throw new Error(j.error);
+  return j;
+}
+function schedulePush() { clearTimeout(pushT); pushT = setTimeout(sync, 1200); syncLabel(); }
+async function sync() {
+  if (!meta.url || syncing || !navigator.onLine) { syncLabel(); return; }
+  syncing = true; setSync('ok', 'מסנכרן…');
+  try {
+    if (meta.queue.length) {
+      const batch = meta.queue.slice(0, 200);
+      await api({a: 'push', rows: batch});
+      meta.queue = meta.queue.filter(x => !batch.includes(x));
+    }
+    const j = await api({a: 'pull', since: Math.max(0, meta.since - 60000)});
+    let changed = false;
+    for (const t of TABLES) for (const r of (j.rows[t] || [])) {
+      const cur = DB[t][r.id];
+      if (!cur || (+r.ts || 0) > (+cur.ts || 0)) { DB[t][r.id] = r; changed = true; }
+    }
+    meta.since = j.now; save(); syncLabel();
+    if (changed && !sheetOpen) render();
+  } catch (e) {
+    setSync('err', 'הסנכרון נכשל');
+    console.warn(e);
+  } finally { syncing = false; }
+}
+window.addEventListener('online', sync);
+window.addEventListener('offline', syncLabel);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); toastPause(document.hidden); });
+setInterval(() => { if (!document.hidden) sync(); }, 60000);
+
+/* ========== עץ המיקומים ========== */
+let L = {}, kids = {};
+function index() {
+  L = {}; kids = {};
+  for (const l of live('locs').sort((a, b) => (+a.o || 0) - (+b.o || 0))) { L[l.id] = l; (kids[l.p || ''] = kids[l.p || ''] || []).push(l); }
+}
+function chain(id) { const out = []; let l = L[id], g = 0; while (l && g++ < 6) { out.unshift(l); l = L[l.p]; } return out; }
+const unitOf = id => chain(id).find(l => l.t === 'u');
+const roomOf = id => chain(id)[0];
+const RH = {kitchen: 45, living: 85, craft: 145, entry: 190, bath: 230, parents: 320, bed: 355};
+const rh = id => RH[roomOf(id)?.id] ?? 275;
+function where(id) {
+  if (!id || !L[id]) return {code: '', text: 'ללא מקום קבוע'};
+  const c = chain(id), u = c.find(l => l.t === 'u'), cell = c.find(l => l.t === 'c');
+  return {code: u?.c || '', rh: rh(id), text: [c[0]?.n, u?.n, cell?.n].filter(Boolean).join(', ')};
+}
+function locOptions(sel) {
+  let h = '<option value="">ללא מקום קבוע</option>';
+  for (const r of kids[''] || []) {
+    h += `<optgroup label="${esc(r.n)}">`;
+    for (const u of kids[r.id] || []) {
+      h += `<option value="${esc(u.id)}"${u.id === sel ? ' selected' : ''}>${esc(u.c + ' ' + u.n)}</option>`;
+      for (const c of kids[u.id] || []) h += `<option value="${esc(c.id)}"${c.id === sel ? ' selected' : ''}>   ${esc(u.c + ' ' + c.n)}</option>`;
+    }
+    h += '</optgroup>';
+  }
+  return h;
+}
+const catOptions = sel => CATN.map(c => `<option${c === sel ? ' selected' : ''}>${esc(c)}</option>`).join('');
+function contents(id) {
+  return [...live('items').filter(i => i.loc === id).map(i => ({...i, kind: 'items'})),
+          ...live('products').filter(p => p.loc === id).map(p => ({...p, kind: 'products', qty: qtyOf(p.id)}))];
+}
+function fill(id) {
+  const l = L[id], n = contents(id).length, cap = +l?.cap || 0;
+  return {n, cap, full: cap > 0 && n >= cap, near: cap > 0 && n >= cap * 0.8};
+}
+
+/* ========== מודל הצריכה ========== */
+const stockOf = pid => live('batches').filter(b => b.pid === pid && +b.q > 0)
+  .sort((a, b) => String(a.exp || '9999').localeCompare(String(b.exp || '9999')));
+const qtyOf = pid => stockOf(pid).reduce((a, b) => a + (+b.q || 0), 0);
+function median(a) { if (!a.length) return 0; const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }
+function model(p) {
+  const ev = live('events').filter(e => e.pid === p.id).sort((a, b) => +a.t - +b.t);
+  let start = null; const samples = [];
+  for (const e of ev) {
+    if (e.type === 'buy') { if (start === null) start = +e.t; }
+    else if (e.type === 'finish') {
+      if (start !== null) {
+        const d = (+e.t - start) / DAY;
+        if (d > 0.05 && (samples.length < 3 || d <= 3 * median(samples))) samples.push(d);
+      }
+      start = (+e.left > 0) ? +e.t : null;
+    }
+  }
+  let ew = null;
+  for (const s of samples) ew = ew === null ? s : 0.4 * s + 0.6 * ew;
+  const n = samples.length, est = +p.est || 0;
+  const d = n >= 3 ? ew : n > 0 ? (est ? (est * (3 - n) + ew * n) / 3 : ew) : (est || null);
+  const qty = qtyOf(p.id);
+  return {n, d, qty, left: d ? qty * d : null, sure: n >= 3};
+}
+function advice(p) {
+  const every = +meta.every || 7, m = model(p), cat = CATS[p.cat] || {}, why = [], warn = [];
+  let buy = false, need = 0;
+  if (m.qty <= (+p.min || 0)) { why.push(m.qty <= 0 ? 'נגמר' : 'מתחת למינימום'); buy = true; }
+  else if (m.left !== null && m.left <= every + 1) { why.push(`נשארו בערך ${Math.max(0, Math.round(m.left))} ימים${m.sure ? '' : ', הערכה'}`); buy = true; }
+  if (buy) {
+    need = m.d ? Math.max(1, Math.ceil((2 * every) / m.d) - m.qty) : Math.max(1, (+p.min || 0) + 1 - m.qty);
+    if (m.d && cat.life) need = Math.min(need, Math.max(1, Math.floor(cat.life / m.d)));
+  }
+  let acc = 0;
+  for (const b of stockOf(p.id)) {
+    acc += +b.q;
+    if (!b.exp) continue;
+    const t = daysTo(b.exp), w = cat.warn ?? 7;
+    if (t < 0) warn.push(`פג תוקף, ${b.q} יח׳`);
+    else if (t <= w) warn.push(t === 0 ? 'התוקף נגמר היום' : `התוקף נגמר בעוד ${t} ימים`);
+    else if (m.d && acc > t / m.d + 0.5) warn.push(`כ־${Math.round(acc - t / m.d)} יח׳ צפויות להיזרק לפני התוקף`);
+  }
+  return {m, buy, need, why, warn};
+}
+
+/* ========== הודעות ========== */
+let toastT = 0, toastLeft = 0, toastAt = 0, toastFn = null;
+function toast(msg, act, fn) {
+  $('#toast-msg').textContent = msg;
+  const b = $('#toast-act'); b.hidden = !act; b.textContent = act || ''; toastFn = fn || null;
+  $('#toast').classList.add('on');
+  clearTimeout(toastT); toastLeft = 6000; toastAt = Date.now(); toastT = setTimeout(hideToast, toastLeft);
+}
+function hideToast() { $('#toast').classList.remove('on'); toastFn = null; }
+function toastPause(hidden) {
+  if (!$('#toast').classList.contains('on')) return;
+  if (hidden) { clearTimeout(toastT); toastLeft -= Date.now() - toastAt; }
+  else { toastAt = Date.now(); toastT = setTimeout(hideToast, Math.max(1500, toastLeft)); }
+}
+$('#toast-act').onclick = () => { const f = toastFn; hideToast(); if (f) f(); };
+
+/* ========== מגירה ========== */
+let sheetOpen = false, lastFocus = null, onSheetClose = null;
+function openSheet(title, body, foot, after) {
+  const s = $('#sheet');
+  s.innerHTML = `<div class="grab" id="grab"><h2 id="sheet-title">${title}</h2></div><div class="body">${body}</div>${foot ? `<div class="foot">${foot}</div>` : ''}`;
+  lastFocus = document.activeElement; s.hidden = false; sheetOpen = true;
+  requestAnimationFrame(() => { s.classList.add('open'); $('#ov').classList.add('open'); });
+  bindDrag(s);
+  if (after) after(s);
+  setTimeout(() => (s.querySelector('[autofocus]') || s.querySelector('input,select,button'))?.focus({preventScroll: true}), 60);
+}
+function closeSheet() {
+  const s = $('#sheet'); if (!sheetOpen) return;
+  sheetOpen = false; s.style.transform = ''; s.style.transition = '';
+  s.classList.remove('open'); $('#ov').classList.remove('open');
+  setTimeout(() => { if (!sheetOpen) { s.hidden = true; s.innerHTML = ''; } }, 220);
+  lastFocus?.focus?.({preventScroll: true});
+  const f = onSheetClose; onSheetClose = null; if (f) f(); else render();
+}
+$('#ov').onclick = closeSheet;
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && sheetOpen) closeSheet();
+  if (e.key === 'Tab' && sheetOpen) {
+    const f = [...$('#sheet').querySelectorAll('button,input,select,textarea,a[href]')].filter(x => !x.disabled && x.offsetParent);
+    if (!f.length) return;
+    if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f.at(-1).focus(); }
+    else if (!e.shiftKey && document.activeElement === f.at(-1)) { e.preventDefault(); f[0].focus(); }
+  }
+});
+function bindDrag(s) {
+  const g = s.querySelector('#grab'); let d = null;
+  g.addEventListener('pointerdown', e => {
+    if (d || e.button > 0) return;
+    d = {y: e.clientY, t: Date.now(), dy: 0}; g.setPointerCapture(e.pointerId); s.style.transition = 'none';
+  });
+  g.addEventListener('pointermove', e => {
+    if (!d) return;
+    let dy = e.clientY - d.y; if (dy < 0) dy *= 0.2; d.dy = dy;
+    s.style.transform = `translateY(${dy}px)`;
+  });
+  const end = () => {
+    if (!d) return;
+    const v = Math.abs(d.dy) / Math.max(1, Date.now() - d.t), close = d.dy > 0 && (d.dy > s.offsetHeight * 0.25 || v > 0.11);
+    d = null; s.style.transition = '';
+    if (close) closeSheet(); else s.style.transform = '';
+  };
+  g.addEventListener('pointerup', end); g.addEventListener('pointercancel', end);
+}
+
+/* ========== פעולות על מלאי ========== */
+function finish(p) {
+  const st = stockOf(p.id), b = st[0], left = Math.max(0, qtyOf(p.id) - 1);
+  if (b) put('batches', {...b, q: +b.q - 1}, true);
+  const ev = put('events', {id: uid(), t: Date.now(), type: 'finish', pid: p.id, bid: b?.id || '', q: 1, left, by: meta.who}, true);
+  render();
+  toast(`סומן שנגמר: ${p.name}`, 'ביטול', () => {
+    if (b) put('batches', {...DB.batches[b.id], q: +DB.batches[b.id].q + 1}, true);
+    put('events', {...DB.events[ev.id], del: 1});
+    toast('הסימון בוטל');
+  });
+}
+function addStock(p, q, exp) {
+  const life = CATS[p.cat]?.life;
+  put('batches', {id: uid(), pid: p.id, q0: q, q, bought: today(), exp: exp ?? (life ? addDays(life) : '')}, true);
+  put('events', {id: uid(), t: Date.now(), type: 'buy', pid: p.id, q, by: meta.who}, true);
+}
+
+/* ========== מסכים ========== */
+const views = {where: vWhere, home: vHome, stock: vStock, shop: vShop};
+const ui = {q: '', flash: '', intake: null, placed: null, tq: '', troom: ''};
+function view() { const h = location.hash.slice(1); return views[h] ? h : 'where'; }
+function render() {
+  index();
+  const v = view();
+  document.querySelectorAll('nav.tabs a').forEach(a => a.removeAttribute('aria-current'));
+  document.querySelectorAll('nav.tabs a').forEach(a => { if (a.getAttribute('href') === '#' + v) a.setAttribute('aria-current', 'page'); });
+  $('#view').style.setProperty('--rh', v === 'home' && meta.room ? rh(meta.room) : 275);
+  views[v]();
+  syncLabel();
+}
+window.addEventListener('hashchange', () => { render(); $('#view').focus({preventScroll: true}); window.scrollTo(0, 0); });
+
+/* --- איפה --- */
+function vWhere() {
+  const prods = live('products'), al = prods.map(p => ({p, a: advice(p)}));
+  const toBuy = al.filter(x => x.a.buy).length, expiring = al.filter(x => x.a.warn.length).length, homeless = live('items').filter(i => !i.loc);
+  $('#view').innerHTML = `
+    <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <label class="sr" for="q">חיפוש בבית</label><input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="מה מחפשים?" value="${esc(ui.q)}"></div>
+    <div id="hits"></div>
+    <div class="stats">
+      <a class="stat${toBuy ? ' hot' : ''}" href="#shop"><b>${toBuy}</b><span class="mute">לקנות</span></a>
+      <a class="stat${expiring ? ' hot' : ''}" href="#shop"><b>${expiring}</b><span class="mute">תוקף או בזבוז</span></a>
+      <button class="stat" type="button" id="homeless"><b>${homeless.length}</b><span class="mute">ללא מקום קבוע</span></button>
+    </div>
+    <div class="row"><button class="btn" type="button" data-new="items">פריט חדש</button><button class="btn" type="button" data-new="products">מוצר צריכה חדש</button><button class="btn ghost" type="button" id="settings">הגדרות</button></div>`;
+  const q = $('#q');
+  q.oninput = () => { ui.q = q.value; hits(); };
+  if (matchMedia('(hover:hover)').matches && !ui.q) q.focus({preventScroll: true});
+  $('#homeless').onclick = () => openSheet('ללא מקום קבוע', homeless.length ? `<ul class="list">${homeless.map(i => `<li><button class="hit" type="button" data-edit="items:${esc(i.id)}"><span class="t">${esc(i.name)}<span>לחצו כדי לשבץ</span></span></button></li>`).join('')}</ul>` : '<p class="mute">לכל הפריטים יש מקום קבוע.</p>');
+  $('#settings').onclick = settings;
+  hits();
+}
+function hits() {
+  const q = ui.q.trim().toLowerCase(), box = $('#hits');
+  if (!q) { box.innerHTML = ''; return; }
+  const m = x => [x.name, x.cat, x.owner, x.note, x.al].some(v => String(v || '').toLowerCase().includes(q));
+  const res = [...live('items').filter(m).map(x => ({...x, kind: 'items'})), ...live('products').filter(m).map(x => ({...x, kind: 'products', qty: qtyOf(x.id)}))].slice(0, 40);
+  const locs = live('locs').filter(l => l.t !== 'r' && (String(l.n).toLowerCase().includes(q) || String(l.c || '').toLowerCase().includes(q))).slice(0, 8);
+  if (!res.length && !locs.length) {
+    box.innerHTML = `<div class="empty"><p>לא נמצא "${esc(ui.q)}".</p><button class="btn pri" type="button" data-new="items" data-name="${esc(ui.q)}">הוספה כפריט חדש</button></div>`;
+    return;
+  }
+  box.innerHTML = `<ul class="list">${res.map(x => { const w = where(x.loc); return `<li><button class="hit" type="button" data-go="${esc(x.loc || '')}" data-alt="${x.kind}:${esc(x.id)}">
+      ${w.code ? `<span class="code" style="--rh:${w.rh}">${esc(w.code)}</span>` : ''}<span class="t">${esc(x.name)}<span>${esc(w.text)}</span></span><span class="qty">${x.kind === 'products' ? esc(x.qty) + ' במלאי' : ''}</span></button></li>`; }).join('')}
+    ${locs.map(l => { const w = where(l.id); return `<li><button class="hit" type="button" data-go="${esc(l.id)}">${w.code ? `<span class="code" style="--rh:${w.rh}">${esc(w.code)}</span>` : ''}<span class="t">${esc(l.t === 'u' ? l.n : w.text)}<span>מקום</span></span></button></li>`; }).join('')}</ul>`;
+}
+
+/* --- הבית --- */
+function vHome() {
+  const rooms = kids[''] || [];
+  if (!L[meta.room]) meta.room = rooms[0]?.id || '';
+  const units = kids[meta.room] || [];
+  $('#view').style.setProperty('--rh', rh(meta.room));
+  if (!units.find(u => u.id === meta.unit)) meta.unit = units[0]?.id || '';
+  const mode = meta.mode;
+  let h = `<div class="row" style="justify-content:space-between;margin-bottom:12px"><div class="seg" role="group" aria-label="תצוגה">
+      <button type="button" data-mode="map" aria-pressed="${mode === 'map'}">מפה</button><button type="button" data-mode="list" aria-pressed="${mode === 'list'}">רשימה</button></div></div>`;
+  if (mode === 'list') { $('#view').innerHTML = h + tableView(); bindTable(); return; }
+  h += `<div class="chips" role="group" aria-label="חדרים">${rooms.map(r => `<button class="chip" type="button" style="--rh:${rh(r.id)}" data-room="${esc(r.id)}" aria-pressed="${r.id === meta.room}">${esc(r.n)}</button>`).join('')}</div>
+    <div class="units">${units.map(u => `<button class="ubtn" type="button" data-unit="${esc(u.id)}" aria-pressed="${u.id === meta.unit}"><span class="code">${esc(u.c)}</span><span>${esc(u.n)}</span></button>`).join('')}
+      <button class="ubtn" type="button" id="add-unit"><span class="code" style="background:var(--line);color:var(--ink)">+</span><span>יחידה חדשה</span></button></div>`;
+  const u = L[meta.unit];
+  if (u) {
+    const cells = kids[u.id]?.length ? kids[u.id] : [u];
+    h += `<div class="front"><div class="front-head"><span class="code">${esc(u.c)}</span><h2>${esc(u.n)}</h2><button class="btn ghost sm" type="button" data-editloc="${esc(u.id)}" style="margin-inline-start:auto">עריכה</button></div>
+      <div class="frame">${cells.map((c, i) => { const f = fill(c.id), it = contents(c.id);
+        return `<button class="cell${c.z === 'פסיבי' ? ' pas' : ''}${ui.flash === c.id ? ' flash' : ''}" type="button" data-cell="${esc(c.id)}" id="cell-${esc(c.id)}">
+          <span class="n" aria-hidden="true">${c === u ? '' : i + 1}</span><span class="nm">${esc(c.n)}${c.z === 'פסיבי' ? ' <span class="mute">פסיבי</span>' : ''}</span>
+          <span class="mt">${f.full ? '<span class="full">מלא</span>' : f.near ? '<span class="full">כמעט מלא</span>' : f.n === 1 ? 'פריט אחד' : f.n ? f.n + ' פריטים' : 'ריק'}</span>
+          <span class="pk">${esc(it.slice(0, 5).map(x => x.name).join(', '))}</span></button>`; }).join('')}</div>
+      <p class="mute legend">תא מקווקו נמצא גבוה או נמוך. מתאים לדברים שלא צריך כל יום.</p></div>`;
+  } else h += `<div class="empty"><p>אין עדיין יחידות בחדר הזה.</p></div>`;
+  $('#view').innerHTML = h;
+  if (ui.flash) { const el = document.getElementById('cell-' + ui.flash); el?.scrollIntoView({block: 'center', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'}); ui.flash = ''; }
+  $('#add-unit').onclick = () => editLoc({id: uid(), t: 'u', p: meta.room, n: '', c: '', o: Date.now()}, true);
+}
+function tableView() {
+  const rooms = kids[''] || [];
+  let rows = [...live('items').map(x => ({...x, kind: 'items', type: 'פריט', q: x.qty ?? 1})), ...live('products').map(x => ({...x, kind: 'products', type: 'מלאי', q: qtyOf(x.id)}))];
+  if (ui.troom) rows = rows.filter(r => roomOf(r.loc)?.id === ui.troom);
+  if (ui.tq) { const t = ui.tq.toLowerCase(); rows = rows.filter(r => (r.name + ' ' + (r.cat || '')).toLowerCase().includes(t)); }
+  rows.sort((a, b) => (where(a.loc).code + a.name).localeCompare(where(b.loc).code + b.name, 'he'));
+  return `<div class="row" style="margin-bottom:12px"><select id="troom" style="width:auto" aria-label="חדר"><option value="">כל החדרים</option>${rooms.map(r => `<option value="${esc(r.id)}"${r.id === ui.troom ? ' selected' : ''}>${esc(r.n)}</option>`).join('')}</select>
+    <input id="tq" type="search" placeholder="סינון" aria-label="סינון" value="${esc(ui.tq)}" style="flex:1;width:auto"></div>
+    ${rows.length ? `<table class="stack"><thead><tr><th>שם</th><th>מקום</th><th>סוג</th><th class="num">כמות</th></tr></thead><tbody>
+    ${rows.map(r => { const w = where(r.loc); return `<tr data-edit="${r.kind}:${esc(r.id)}" tabindex="0"><td><b>${esc(r.name)}</b></td><td data-l="מקום:">${w.code ? `<span class="code" style="--rh:${w.rh}">${esc(w.code)}</span> ` : ''}${esc(w.text)}</td><td data-l="סוג:">${r.type}${r.cat ? ', ' + esc(r.cat) : ''}</td><td class="num" data-l="כמות:">${esc(r.q)}</td></tr>`; }).join('')}</tbody></table>`
+    : '<div class="empty"><p>אין עדיין פריטים. מוסיפים מתוך תא במפה או ממסך איפה.</p></div>'}`;
+}
+function bindTable() {
+  $('#troom').onchange = e => { ui.troom = e.target.value; vHome(); };
+  $('#tq').oninput = e => { ui.tq = e.target.value; const pos = e.target.selectionStart; vHome(); const n = $('#tq'); n.focus(); n.setSelectionRange(pos, pos); };
+}
+function openCell(id) {
+  const c = L[id], u = unitOf(id) || c, it = contents(id), f = fill(id);
+  openSheet(`<span class="code" style="--rh:${rh(id)}">${esc(u.c)}</span>${esc(c.t === 'c' ? c.n : 'כל היחידה')}`,
+    `<p class="mute">${esc(where(id).text)}${f.cap ? `. קיבולת ${f.cap}, יש ${f.n}` : ''}</p>
+     ${f.full ? '<p class="warn">התא מלא. לפני שמוסיפים, כדאי לבחור משהו להוציא.</p>' : ''}
+     ${it.length ? `<ul class="list">${it.map(x => `<li><button class="hit" type="button" data-edit="${x.kind}:${esc(x.id)}"><span class="t">${esc(x.name)}<span>${x.kind === 'products' ? 'מוצר צריכה' : esc(x.owner || x.cat || 'פריט')}</span></span><span class="qty">${esc(x.qty ?? 1)}</span></button></li>`).join('')}</ul>` : '<p class="mute">עוד אין כאן כלום.</p>'}`,
+    `<button class="btn pri" type="button" data-new="items" data-at="${esc(id)}">פריט כאן</button><button class="btn" type="button" data-new="products" data-at="${esc(id)}">מוצר צריכה</button>${c.t === 'c' ? `<button class="btn ghost" type="button" data-editloc="${esc(id)}">עריכת התא</button>` : ''}`);
+}
+
+/* --- עריכת מקום --- */
+function editLoc(l, isNew) {
+  const isUnit = l.t === 'u';
+  openSheet(isNew ? 'יחידה חדשה' : (isUnit ? 'עריכת יחידה' : 'עריכת תא'),
+    `<label class="f">שם<input id="l-n" value="${esc(l.n)}" autofocus required></label>
+     ${isUnit ? `<label class="f">קוד קצר<input id="l-c" value="${esc(l.c || '')}" placeholder="למשל: מט־9"></label>` : `<div class="two"><label class="f">קיבולת (מספר פריטים, לא חובה)<input id="l-cap" type="number" min="0" inputmode="numeric" value="${esc(l.cap || '')}"></label>
+     <label class="f">גובה<select id="l-z"><option value="">נגיש</option><option${l.z === 'פסיבי' ? ' selected' : ''}>פסיבי</option></select></label></div>`}
+     ${isUnit && !isNew ? `<div class="sec"><h3>תאים</h3><ul class="list">${(kids[l.id] || []).map(c => `<li><button class="hit" type="button" data-editloc="${esc(c.id)}"><span class="t">${esc(c.n)}</span></button></li>`).join('')}</ul>
+       <div class="row"><input id="new-cell" placeholder="שם תא חדש, למשל: מדף 5" style="flex:1;width:auto"><button class="btn" type="button" id="add-cell">הוספת תא</button></div></div>` : ''}`,
+    `<button class="btn pri" type="button" id="l-save">שמירה</button>${isNew ? '' : '<button class="btn danger" type="button" id="l-del">מחיקה</button>'}`,
+    s => {
+      s.querySelector('#l-save').onclick = () => {
+        const n = s.querySelector('#l-n').value.trim(); if (!n) { s.querySelector('#l-n').focus(); return; }
+        const row = {...l, n};
+        if (isUnit) row.c = s.querySelector('#l-c').value.trim() || row.c || '?';
+        else { row.cap = +s.querySelector('#l-cap').value || ''; row.z = s.querySelector('#l-z').value; }
+        put('locs', row, true); if (isNew) meta.unit = row.id; closeSheet(); toast('נשמר');
+      };
+      const del = s.querySelector('#l-del');
+      if (del) del.onclick = () => {
+        if (contents(l.id).length || (kids[l.id] || []).some(c => contents(c.id).length)) { toast('יש כאן פריטים. קודם מעבירים אותם למקום אחר.'); return; }
+        const prev = {...l}; put('locs', {...l, del: 1}, true); closeSheet();
+        toast(`נמחק: ${l.n}`, 'ביטול', () => put('locs', {...prev, del: ''}));
+      };
+      const add = s.querySelector('#add-cell');
+      if (add) add.onclick = () => {
+        const v = s.querySelector('#new-cell').value.trim(); if (!v) return;
+        const max = Math.max(0, ...(kids[l.id] || []).map(c => +c.o || 0), +l.o || 0);
+        put('locs', {id: uid(), t: 'c', p: l.id, n: v, o: max + 0.01}, true); index(); closeSheet(); editLoc(DB.locs[l.id]);
+      };
+    });
+}
+
+/* --- עריכת פריט או מוצר --- */
+function edit(kind, id, at, name) {
+  const isP = kind === 'products';
+  const x = DB[kind][id] || {id: uid(), name: name || '', loc: at || '', qty: 1, cat: isP ? 'אחר' : ''};
+  const isNew = !DB[kind][id];
+  const m = isP && !isNew ? model(x) : null;
+  if (isP && isNew && !at) x.loc = CATS[x.cat]?.loc || '';
+  openSheet(isNew ? (isP ? 'מוצר צריכה חדש' : 'פריט חדש') : esc(x.name),
+    `<label class="f">שם<input id="e-name" value="${esc(x.name)}" autofocus required></label>
+     <label class="f">מקום<select id="e-loc">${locOptions(x.loc)}</select></label>
+     ${isP ? `<div class="two"><label class="f">קטגוריה<select id="e-cat">${catOptions(x.cat)}</select></label>
+        <label class="f">${isNew ? 'כמה יש עכשיו' : 'במלאי'}<input id="e-qty" type="number" min="0" inputmode="numeric" value="${isNew ? 1 : m.qty}" ${isNew ? '' : 'disabled'}></label></div>
+       <div class="two"><label class="f">מינימום במלאי<input id="e-min" type="number" min="0" inputmode="numeric" value="${esc(x.min || 0)}"></label>
+        <label class="f">כמה ימים מחזיקה יחידה<input id="e-est" type="number" min="0" step="any" inputmode="decimal" value="${esc(x.est || '')}" placeholder="הערכה"></label></div>
+       <label class="f">איך זה כתוב בחשבונית (מופרד בפסיק)<input id="e-al" value="${esc(String(x.al || '').split('|').filter(Boolean).join(', '))}"></label>
+       <p class="mute">${isNew ? 'ההערכה משמשת עד שיצטברו שלושה מחזורי צריכה.' : m.n ? `נמדדו ${m.n} מחזורים. יחידה מחזיקה כ־${m.d.toFixed(1)} ימים${m.sure ? '.' : '. עד שלושה מחזורים התחזית משלבת את ההערכה שלכם.'}` : 'עוד אין מחזורי צריכה. לחצו "נגמר" כשיחידה נגמרת.'}</p>`
+     : `<div class="two"><label class="f">כמות<input id="e-qty" type="number" min="0" inputmode="numeric" value="${esc(x.qty ?? 1)}"></label>
+        <label class="f">של מי<input id="e-owner" value="${esc(x.owner || '')}" placeholder="כולם"></label></div>
+       <label class="f">קטגוריה<input id="e-cat" value="${esc(x.cat || '')}" placeholder="למשל: כלי עבודה"></label>
+       <label class="f">הערה<input id="e-note" value="${esc(x.note || '')}"></label>`}`,
+    `<button class="btn pri" type="button" id="e-save">שמירה</button>${isNew ? '' : '<button class="btn danger" type="button" id="e-del">מחיקה</button>'}`,
+    s => {
+      const v = q => s.querySelector(q)?.value ?? '';
+      if (isP && isNew) s.querySelector('#e-cat').onchange = e => { const d = CATS[e.target.value]?.loc; if (d && L[d]) s.querySelector('#e-loc').value = d; };
+      s.querySelector('#e-save').onclick = () => {
+        const nm = v('#e-name').trim(); if (!nm) { s.querySelector('#e-name').focus(); return; }
+        const loc = v('#e-loc');
+        const row = {...x, name: nm, loc, cat: v('#e-cat')};
+        if (isP) { row.min = +v('#e-min') || 0; row.est = +v('#e-est') || ''; row.al = v('#e-al').split(',').map(a => a.trim()).filter(Boolean).join('|'); delete row.qty; }
+        else { row.qty = +v('#e-qty') || 0; row.owner = v('#e-owner'); row.note = v('#e-note'); }
+        const f = loc ? fill(loc) : null, wasHere = x.loc === loc;
+        put(kind, row, true);
+        if (isP && isNew && +v('#e-qty') > 0) addStock(row, +v('#e-qty'));
+        closeSheet();
+        if (f && f.full && !wasHere) toast('נשמר. התא מלא, כדאי לבחור משהו להוציא.', 'הצגת התא', () => go(loc));
+        else toast(isNew ? 'נוסף' : 'נשמר');
+      };
+      const del = s.querySelector('#e-del');
+      if (del) del.onclick = () => { const prev = {...x}; put(kind, {...x, del: 1}, true); closeSheet(); toast(`נמחק: ${x.name}`, 'ביטול', () => put(kind, {...prev, del: ''})); };
+    });
+}
+function go(loc) {
+  if (!loc || !L[loc]) return;
+  const c = chain(loc); meta.room = c[0].id; meta.unit = (c.find(l => l.t === 'u') || c[0]).id; meta.mode = 'map';
+  ui.flash = c.at(-1).t === 'c' ? loc : ''; save();
+  if (location.hash === '#home') render(); else location.hash = '#home';
+}
+
+/* --- מלאי --- */
+function vStock() {
+  const prods = live('products').map(p => ({p, a: advice(p)})).sort((x, y) => (x.a.m.left ?? 1e9) - (y.a.m.left ?? 1e9));
+  let h = `<section class="intake" aria-labelledby="in-t"><h2 id="in-t">קליטת קנייה</h2>`;
+  if (ui.placed) h += putaway();
+  else if (ui.intake) h += review();
+  else h += `<p class="mute">צלמו חשבונית, או הקלידו מוצר בכל שורה ואחריו כמות.</p>
+      <div class="row"><button class="btn pri" type="button" id="snap"${meta.url ? '' : ' disabled'}>צילום חשבונית</button>${meta.url ? '' : '<span class="mute">צילום חשבונית עובד אחרי חיבור לשרת, בהגדרות.</span>'}</div>
+      <label class="f">הקלדה<textarea id="lines" placeholder="חלב 3% 2&#10;פסטה 4&#10;נייר טואלט"></textarea></label>
+      <div class="row"><button class="btn" type="button" id="parse">המשך לבדיקה</button></div>`;
+  h += `</section><div class="sec"><div class="row" style="justify-content:space-between"><h2>במלאי</h2><button class="btn sm" type="button" data-new="products">מוצר חדש</button></div>`;
+  h += prods.length ? `<ul class="list">${prods.map(({p, a}) => { const w = where(p.loc), m = a.m;
+      return `<li class="prod"><button class="name" type="button" data-edit="products:${esc(p.id)}">${esc(p.name)}</button>
+        <div class="acts"><button class="btn sm" type="button" data-fin="${esc(p.id)}" aria-label="נגמרה יחידה של ${esc(p.name)}">נגמר</button><button class="btn sm" type="button" data-plus="${esc(p.id)}" aria-label="הוספת יחידה של ${esc(p.name)}">+1</button></div>
+        <div class="info"><span>${m.qty} במלאי</span><span>${m.left === null ? 'אין עדיין קצב' : `ייגמר בעוד כ־${Math.round(m.left)} ימים`}${m.left !== null && !m.sure ? ' <span class="tag">הערכה</span>' : ''}</span>
+        ${a.warn.length ? `<span class="warn">${esc(a.warn[0])}</span>` : ''}<span>${w.code ? esc(w.code) + ' ' : ''}${esc(w.text)}</span></div></li>`; }).join('')}</ul>`
+    : `<div class="empty"><p>המלאי ריק. קליטת הקנייה הראשונה תמלא אותו.</p></div>`;
+  $('#view').innerHTML = h + '</div>';
+  if (ui.placed) bindPutaway(); else if (ui.intake) bindReview();
+  else {
+    $('#snap').onclick = () => $('#file').click();
+    $('#parse').onclick = () => {
+      const rows = $('#lines').value.split('\n').map(s => s.trim()).filter(Boolean).map(s => { const m = s.match(/^(.*?)[\s,]+(\d+(?:\.\d+)?)$/); return {line: '', name: m ? m[1] : s, qty: m ? +m[2] : 1}; });
+      if (rows.length) startReview(rows); else $('#lines').focus();
+    };
+  }
+}
+function matchProduct(r) {
+  const n = String(r.name || '').trim(), l = String(r.line || '').trim();
+  return live('products').find(p => p.name === n || String(p.al || '').split('|').some(a => a && (a === l || a === n)));
+}
+function startReview(rows) {
+  ui.intake = rows.map(r => {
+    const p = matchProduct(r), cat = p?.cat || (CATS[r.cat] ? r.cat : 'אחר'), life = CATS[cat]?.life;
+    return {line: r.line || '', name: p ? p.name : (r.name || r.line), qty: +r.qty || 1, cat, loc: p?.loc || CATS[cat]?.loc || '', exp: life ? addDays(life) : '', known: !!p};
+  });
+  vStock();
+}
+function review() {
+  const n = ui.intake.filter(r => !r.known).length;
+  return `<p>${ui.intake.length} שורות. ${n ? `${n} מוצרים חדשים מסומנים, כדאי לעבור עליהם.` : 'כל המוצרים מוכרים.'}</p>
+    <div>${ui.intake.map((r, i) => `<div class="rv">${r.line ? `<span class="src">בחשבונית: ${esc(r.line)}</span>` : ''}${r.known ? '' : '<span class="new">מוצר חדש</span>'}
+      <div class="g"><label class="f">מוצר<input data-r="${i}" data-k="name" value="${esc(r.name)}" list="plist"></label><label class="f">כמות<input data-r="${i}" data-k="qty" type="number" min="0" inputmode="numeric" value="${esc(r.qty)}"></label></div>
+      <div class="g2"><label class="f">מקום<select data-r="${i}" data-k="loc">${locOptions(r.loc)}</select></label><label class="f">תוקף<input data-r="${i}" data-k="exp" type="date" value="${esc(r.exp)}"></label></div>
+      ${r.known ? '' : `<label class="f">קטגוריה<select data-r="${i}" data-k="cat">${catOptions(r.cat)}</select></label>`}</div>`).join('')}</div>
+    <datalist id="plist">${live('products').map(p => `<option value="${esc(p.name)}">`).join('')}</datalist>
+    <div class="row"><button class="btn pri" type="button" id="commit">הוספה למלאי</button><button class="btn ghost" type="button" id="cancel">ביטול</button></div>`;
+}
+function bindReview() {
+  $('#view').querySelectorAll('[data-r]').forEach(el => el.onchange = () => {
+    const r = ui.intake[+el.dataset.r], k = el.dataset.k;
+    r[k] = k === 'qty' ? +el.value : el.value;
+    if (k === 'name') { const p = matchProduct({name: el.value}); r.known = !!p; if (p) { r.cat = p.cat; r.loc = p.loc; } vStock(); }
+    if (k === 'cat') { const c = CATS[r.cat]; r.loc = c?.loc || r.loc; r.exp = c?.life ? addDays(c.life) : ''; vStock(); }
+  });
+  $('#commit').onclick = () => {
+    const rows = ui.intake.filter(r => r.name && r.qty > 0), placed = [];
+    for (const r of rows) {
+      let p = matchProduct(r);
+      if (!p) p = put('products', {id: uid(), name: r.name.trim(), cat: r.cat, loc: r.loc, min: 0, est: '', al: ''}, true);
+      const al = new Set(String(p.al || '').split('|').filter(Boolean)); if (r.line && r.line !== p.name) al.add(r.line);
+      p = put('products', {...p, loc: r.loc, al: [...al].join('|')}, true);
+      addStock(p, r.qty, r.exp || '');
+      placed.push({name: p.name, qty: r.qty, loc: r.loc, done: false});
+    }
+    ui.intake = null; ui.placed = placed; render();
+    toast(`נוספו ${rows.length} מוצרים למלאי`);
+  };
+  $('#cancel').onclick = () => { ui.intake = null; vStock(); };
+}
+function putaway() {
+  const g = {};
+  for (const r of ui.placed) (g[r.loc] = g[r.loc] || []).push(r);
+  const keys = Object.keys(g).sort((a, b) => where(a).code.localeCompare(where(b).code, 'he'));
+  let i = 0;
+  return `<p>לאן לשים. סמנו כל מקום כשסיימתם.</p><ul class="pa">${keys.map(k => { const w = where(k), all = g[k].every(r => r.done);
+    return `<li style="--i:${Math.min(i++, 8)}" class="${all ? 'done' : ''}"><input type="checkbox" data-pa="${esc(k)}" ${all ? 'checked' : ''} aria-label="סודר ב${esc(w.text)}">
+      <div style="flex:1;display:grid;gap:2px"><div class="row">${w.code ? `<span class="code" style="--rh:${w.rh}">${esc(w.code)}</span>` : ''}<b>${esc(w.text)}</b></div><span class="mute">${esc(g[k].map(r => r.name + ' ' + r.qty).join(', '))}</span></div>
+      ${k ? `<button class="btn ghost sm" type="button" data-go="${esc(k)}">במפה</button>` : ''}</li>`; }).join('')}</ul>
+    <div class="row"><button class="btn" type="button" id="pa-done">סיום</button></div>`;
+}
+function bindPutaway() {
+  $('#view').querySelectorAll('[data-pa]').forEach(c => c.onchange = () => {
+    for (const r of ui.placed) if (r.loc === c.dataset.pa) r.done = c.checked;
+    c.closest('li').classList.toggle('done', c.checked);
+    if (ui.placed.every(r => r.done)) toast('הכול סודר');
+  });
+  $('#pa-done').onclick = () => { ui.placed = null; vStock(); };
+}
+$('#file').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  toast('קורא את החשבונית…');
+  try {
+    const data = await shrink(f);
+    const j = await api({a: 'receipt', mime: 'image/jpeg', data, cats: CATN, known: live('products').map(p => p.name)});
+    if (!j.rows.length) { toast('לא נמצאו שורות של מוצרים. אפשר להקליד.'); return; }
+    hideToast(); startReview(j.rows.map(r => ({line: String(r.line || ''), name: String(r.name || ''), qty: +r.qty || 1, cat: String(r.cat || '')})));
+  } catch (err) { toast('קריאת החשבונית נכשלה: ' + err.message); }
+};
+function shrink(file) {
+  return new Promise((ok, bad) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      ok(c.toDataURL('image/jpeg', 0.82).split(',')[1]);
+    };
+    img.onerror = () => bad(new Error('הקובץ אינו תמונה'));
+    img.src = url;
+  });
+}
+
+/* --- קניות --- */
+function vShop() {
+  const al = live('products').map(p => ({p, a: advice(p)}));
+  const buy = al.filter(x => x.a.buy), warn = al.filter(x => x.a.warn.length);
+  const g = {}; for (const x of buy) (g[x.p.cat || 'אחר'] = g[x.p.cat || 'אחר'] || []).push(x);
+  const cats = CATN.filter(c => g[c]);
+  $('#view').innerHTML = `<div class="row" style="justify-content:space-between"><h2>רשימת קניות</h2>
+      <div class="row"><button class="btn sm" type="button" id="wa"${buy.length ? '' : ' disabled'}>שליחה בווטסאפ</button><button class="btn sm" type="button" id="cp"${buy.length ? '' : ' disabled'}>העתקה</button></div></div>
+    <p class="mute" style="margin-top:4px">לפי קצב הצריכה שלכם, כשקונים כל <label><span class="sr">ימים בין קניות</span><input id="every" type="number" min="1" inputmode="numeric" value="${esc(meta.every)}" style="width:64px;min-height:36px;padding:4px 8px;display:inline-block"></label> ימים.</p>
+    ${cats.length ? cats.map(c => `<div class="cat"><h3>${esc(c)}</h3>${g[c].map(({p, a}) => `<label class="buy${meta.got[p.id] ? ' got' : ''}"><input type="checkbox" data-got="${esc(p.id)}"${meta.got[p.id] ? ' checked' : ''}>
+        <span class="t"><b>${esc(p.name)}${a.need ? ' ' + a.need : ''}</b><span class="why">${esc(a.why.join(', '))}</span></span></label>`).join('')}</div>`).join('')
+      : '<div class="empty"><p>אין מה לקנות כרגע לפי המלאי והקצב.</p></div>'}
+    <div class="sec"><h2>תוקף ובזבוז</h2>${warn.length ? `<ul class="list">${warn.map(({p, a}) => { const w = where(p.loc); return `<li><button class="hit" type="button" data-go="${esc(p.loc || '')}" data-alt="products:${esc(p.id)}">${w.code ? `<span class="code" style="--rh:${w.rh}">${esc(w.code)}</span>` : ''}<span class="t">${esc(p.name)}<span class="warn">${esc(a.warn.join(', '))}</span></span></button></li>`; }).join('')}</ul>` : '<p class="mute">אין התראות תוקף.</p>'}</div>`;
+  const text = () => cats.map(c => c + ':\n' + g[c].filter(x => !meta.got[x.p.id]).map(x => '- ' + x.p.name + (x.a.need ? ' ' + x.a.need : '')).join('\n')).join('\n\n');
+  $('#every').onchange = e => { meta.every = Math.max(1, +e.target.value || 7); save(); vShop(); };
+  $('#cp').onclick = async () => { try { await navigator.clipboard.writeText(text()); toast('הרשימה הועתקה'); } catch (e) { toast('הדפדפן חסם את ההעתקה'); } };
+  $('#wa').onclick = () => window.open('https://wa.me/?text=' + encodeURIComponent('רשימת קניות\n\n' + text()), '_blank');
+  $('#view').querySelectorAll('[data-got]').forEach(c => c.onchange = () => { if (c.checked) meta.got[c.dataset.got] = 1; else delete meta.got[c.dataset.got]; save(); c.closest('.buy').classList.toggle('got', c.checked); });
+}
+
+/* --- הגדרות --- */
+function settings() {
+  openSheet('הגדרות',
+    `<p class="mute">הכתובת והקוד המשפחתי מגיעים מקובץ השרת. נשמרים רק במכשיר הזה.</p>
+     <label class="f">כתובת השרת<input id="s-url" type="url" dir="ltr" value="${esc(meta.url)}" placeholder="https://script.google.com/macros/s/…/exec"></label>
+     <label class="f">קוד משפחתי<input id="s-key" dir="ltr" value="${esc(meta.key)}" autocomplete="off"></label>
+     <label class="f">השם שלך (מופיע ביומן)<input id="s-who" value="${esc(meta.who)}"></label>
+     <p class="mute">${meta.queue.length ? `${meta.queue.length} שינויים מחכים לשליחה.` : 'אין שינויים שמחכים לשליחה.'}</p>`,
+    `<button class="btn pri" type="button" id="s-save">שמירה וסנכרון</button>`,
+    s => s.querySelector('#s-save').onclick = () => {
+      meta.url = s.querySelector('#s-url').value.trim(); meta.key = s.querySelector('#s-key').value.trim(); meta.who = s.querySelector('#s-who').value.trim();
+      if (meta.url && !meta.since) meta.queue = meta.queue.filter(x => x.s !== 'locs' || DB.locs[x.r.id]?.ts > 0);
+      save(); closeSheet(); sync();
+    });
+}
+
+/* ========== אירועים כלליים ========== */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-go],[data-edit],[data-new],[data-cell],[data-editloc],[data-room],[data-unit],[data-mode],[data-fin],[data-plus]');
+  if (!t) return;
+  const d = t.dataset;
+  if (d.go !== undefined) { if (d.go) { if (sheetOpen) { onSheetClose = () => go(d.go); closeSheet(); } else go(d.go); } else if (d.alt) { const [k, id] = d.alt.split(':'); edit(k, id); } }
+  else if (d.edit) { const [k, id] = d.edit.split(':'); if (sheetOpen) { onSheetClose = () => edit(k, id); closeSheet(); } else edit(k, id); }
+  else if (d.new) { const at = d.at, nm = d.name; if (sheetOpen) { onSheetClose = () => edit(d.new, null, at, nm); closeSheet(); } else edit(d.new, null, at, nm); }
+  else if (d.cell) openCell(d.cell);
+  else if (d.editloc) { const id = d.editloc; if (sheetOpen) { onSheetClose = () => editLoc(DB.locs[id]); closeSheet(); } else editLoc(DB.locs[id]); }
+  else if (d.room) { meta.room = d.room; meta.unit = ''; save(); vHome(); }
+  else if (d.unit) { meta.unit = d.unit; save(); vHome(); }
+  else if (d.mode) { meta.mode = d.mode; save(); vHome(); }
+  else if (d.fin) { const p = DB.products[d.fin]; if (p) finish(p); }
+  else if (d.plus) { const p = DB.products[d.plus]; if (p) { addStock(p, 1); render(); toast(`נוספה יחידה: ${p.name}`); } }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('tr[data-edit]')) e.target.click(); });
+$('#sync').onclick = () => meta.url ? sync() : settings();
+
+load();
+render();
+sync();
+}
+</script>
+</body>
+</html>
