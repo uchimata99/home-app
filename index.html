@@ -110,6 +110,10 @@ nav.tabs a[aria-current=page]{color:var(--tile-ink)}
 .ubtn:active{transform:scale(.97)}
 .ubtn span:last-child{font-size:var(--f13);color:var(--ash);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:176px}
 .ubtn[aria-pressed=true]{border-color:oklch(.66 .09 var(--rh));box-shadow:inset 0 0 0 1px oklch(.66 .09 var(--rh))}
+.scene{position:relative;border-radius:12px;overflow:hidden;margin:0 0 12px;background:var(--line)}
+.scene img{display:block;width:100%;height:auto;aspect-ratio:1200/750}
+.hot{position:absolute;transform:translate(-50%,-50%);min-height:32px;min-width:44px;padding:2px 10px;border-radius:999px;border:0;font-weight:600;font-size:var(--f13);background:oklch(.97 .02 var(--rh) / .92);color:oklch(.30 .06 var(--rh));box-shadow:0 1px 4px rgb(0 0 0 / .25);cursor:pointer}
+.hot[aria-pressed=true]{background:oklch(.86 .07 var(--rh));outline:2px solid oklch(.30 .06 var(--rh))}
 .front{max-width:560px}
 .front-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .front-head .code{font-size:var(--f20)}
@@ -308,6 +312,8 @@ function chain(id) { const out = []; let l = L[id], g = 0; while (l && g++ < 6) 
 const unitOf = id => chain(id).find(l => l.t === 'u');
 const roomOf = id => chain(id)[0];
 const RH = {kitchen: 45, craft: 120, living: 175, entry: 215, bath: 250, parents: 305, bed: 350};
+/* הדמיית חדר מ-Blender: מיקום כל יחידה בתמונה, באחוזים משמאל ומלמעלה */
+const SCENES = {kitchen: {img: "img/kitchen.webp", alt: "הדמיה של המטבח", spots: {"mt2":[32.5,52.1],"mt4":[39.6,67.4],"mt3":[41.2,36.3],"mt1":[54.1,69.6],"mt5":[44.2,54.3],"mt7":[72.5,60.1],"mt8":[85.2,66.4],"mt6":[11.3,64.7]}}};
 const rh = id => RH[roomOf(id)?.id] ?? 275;
 function where(id) {
   if (!id || !L[id]) return {code: '', text: 'ללא מקום קבוע'};
@@ -530,6 +536,8 @@ function vHome() {
   h += `<div class="chips" role="group" aria-label="חדרים">${rooms.map(r => `<button class="chip" type="button" style="--rh:${rh(r.id)}" data-room="${esc(r.id)}" aria-pressed="${r.id === meta.room}">${esc(r.n)}</button>`).join('')}</div>
     <div class="units">${units.map(u => `<button class="ubtn" type="button" data-unit="${esc(u.id)}" aria-pressed="${u.id === meta.unit}"><span class="code">${esc(u.c)}</span><span>${esc(u.n)}</span></button>`).join('')}
       <button class="ubtn" type="button" id="add-unit"><span class="code" style="background:var(--line);color:var(--ink)">+</span><span>יחידה חדשה</span></button></div>`;
+  const scn = SCENES[meta.room];
+  if (scn) h += `<figure class="scene"><img src="${scn.img}" alt="${scn.alt}" width="1200" height="750" loading="lazy">${units.filter(x => scn.spots[x.id]).map(x => `<button class="hot" type="button" data-unit="${esc(x.id)}" aria-pressed="${x.id === meta.unit}" aria-label="${esc(x.n)}" style="left:${scn.spots[x.id][0]}%;top:${scn.spots[x.id][1]}%">${esc(x.c)}</button>`).join("")}</figure>`;
   const u = L[meta.unit];
   if (u) {
     const cells = kids[u.id]?.length ? kids[u.id] : [u];
