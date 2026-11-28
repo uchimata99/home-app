@@ -1,1 +1,1 @@
-{"name":"הבית","short_name":"הבית","lang":"he","dir":"rtl","start_url":"./","display":"standalone","background_color":"#f6fbfc","theme_color":"#96d0d3","icons":[]}
+{"name":"הבית","short_name":"הבית","id":"./","lang":"he","dir":"rtl","start_url":"./","scope":"./","display":"standalone","background_color":"#f9fafe","theme_color":"#f9fafe","icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any maskable"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}

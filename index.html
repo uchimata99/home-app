@@ -8,6 +8,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="הבית">
 <link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <title>הבית</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,7 +17,7 @@
 <style>
 /* צבעים מהבית עצמו: קיר לבן, אריחי המטבח, עץ הכוננית, היחידה האדומה של הבנות */
 :root{
-  /* צבעוני ושמח: כל חדר גוון משלו, כולם באותה בהירות ועוצמה (מסגרת: בהירות 0.64, עוצמה 0.15). פעולה: אינדיגו 275 */
+  /* פסטל: כל חדר גוון משלו, כולם באותה בהירות ועוצמה (מסגרת: בהירות 0.86, עוצמה 0.07). פעולה: אינדיגו 275 */
   --rh:275;--card:#ffffff;--on-tile:#ffffff;
   --wall:#f9fafe;--wall:oklch(0.985 0.006 275);--ink:#20243c;--ink:oklch(0.27 0.045 275);--ash:#585d6f;--ash:oklch(0.48 0.03 275);--line:#d8dae3;--line:oklch(0.89 0.012 275);--tile:#4e56d3;--tile:oklch(0.52 0.19 275);--tile-hover:#4246c2;--tile-hover:oklch(0.47 0.19 275);--tile-ink:#3e44b1;--tile-ink:oklch(0.45 0.17 275);--tomato:#b71824;--tomato:oklch(0.5 0.19 25);--alert:#db2b33;--alert:oklch(0.58 0.21 25);
   --ease-out:cubic-bezier(.23,1,.32,1);--ease-drawer:cubic-bezier(.32,.72,0,1);
@@ -822,5 +824,6 @@ render();
 sync();
 }
 </script>
+<script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");</script>
 </body>
 </html>
